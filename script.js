@@ -1,16 +1,9 @@
-//h1
-const Titulo = document.getElementById(Titulo)
+const Titulo = document.getElementById("Titulo");
+const placeholder = document.getElementById("placeholder");
+const lista = document.getElementById("Lista");
+const EscreverAqui = document.getElementById("EscreverAqui");
 
-//input
-const placeholder = document.getElementById(placeholder)
-
-//list
-const lista = document.getElementById(Lista)
-
-//form
-const EscreverAqui = document.getElementById(EscreverAqui)
-
-const key = "Chave"
+const chave = "key";
 
 let tarefas = JSON.parse(localStorage.getItem(chave)) || [];
 
@@ -18,44 +11,96 @@ function salvarTarefas() {
     localStorage.setItem(chave, JSON.stringify(tarefas));
 }
 
-function adcionarTarefa(text) {
-
-    let texto = document.getElementById("placeholder").value.trim();
-
+function adicionarTarefa(texto) {
     let novaTarefa = {
         id: Date.now(),
-        texto: text,
-        Concluida: false
+        texto: texto.trim(),
+        concluida: false
     };
 
     tarefas.push(novaTarefa);
 
     salvarTarefas();
-
     renderizarTarefas();
 }
 
 function alternarTarefa(id) {
-    tarefas.forEach(element => {
-        if (
-            element.id === id
-        ) {
-            element.Concluida = !element.Concluida
+    tarefas = tarefas.map(tarefa => {
+        if (tarefa.id === id) {
+            return {
+                ...tarefa,
+                concluida: !tarefa.concluida
+            };
         }
+
+        return tarefa;
     });
 
     salvarTarefas();
-
     renderizarTarefas();
 }
 
 function removerTarefa(id) {
-    arefas.forEach(element => {
-        if (
-            element.id === id
-        ) {
-            tarefas.splice(tarefas.indexOf(element.id), 1);
+    tarefas = tarefas.filter(tarefa => tarefa.id !== id);
+
+    salvarTarefas();
+    renderizarTarefas();
+}
+
+function renderizarTarefas() {
+    lista.innerHTML = "";
+
+    if (tarefas.length === 0) {
+        lista.innerHTML = "<li>Não há tarefas cadastradas.</li>";
+        return;
+    }
+
+    tarefas.forEach(tarefa => {
+        const li = document.createElement("li");
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = tarefa.concluida;
+
+        checkbox.addEventListener("change", function() {
+            alternarTarefa(tarefa.id);
+        });
+
+        const span = document.createElement("span");
+        span.textContent = tarefa.texto;
+
+        if (tarefa.concluida) {
+            span.classList.add("concluida");
         }
+
+        const botao = document.createElement("button");
+        botao.textContent = "Remover";
+
+        botao.addEventListener("click", function() {
+            removerTarefa(tarefa.id);
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(botao);
+        lista.appendChild(li);
     });
 }
 
+EscreverAqui.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const texto = placeholder.value.trim();
+
+    if (texto === "") {
+        placeholder.focus();
+        return;
+    }
+
+    adicionarTarefa(texto);
+
+    placeholder.value = "";
+    placeholder.focus();
+});
+
+renderizarTarefas();
