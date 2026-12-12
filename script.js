@@ -1,8 +1,14 @@
-document.getElementById(Titulo)
+//h1
+const Titulo = document.getElementById(Titulo)
 
-document.getElementById(placeholder)
+//input
+const placeholder = document.getElementById(placeholder)
 
-document.getElementById(Lista)
+//list
+const lista = document.getElementById(Lista)
+
+//form
+const EscreverAqui = document.getElementById(EscreverAqui)
 
 const key = "Chave"
 
@@ -18,7 +24,7 @@ function adcionarTarefa(text) {
 
     let novaTarefa = {
         id: Date.now(),
-        texto: texto,
+        texto: text,
         Concluida: false
     };
 
@@ -30,5 +36,26 @@ function adcionarTarefa(text) {
 }
 
 function alternarTarefa(id) {
-    
+    tarefas.forEach(element => {
+        if (
+            element.id === id
+        ) {
+            element.Concluida = !element.Concluida
+        }
+    });
+
+    salvarTarefas();
+
+    renderizarTarefas();
 }
+
+function removerTarefa(id) {
+    arefas.forEach(element => {
+        if (
+            element.id === id
+        ) {
+            tarefas.splice(tarefas.indexOf(element.id), 1);
+        }
+    });
+}
+
